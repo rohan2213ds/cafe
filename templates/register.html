@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Staff - Lounge Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #eaddce, #f4eae1); height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .register-card { background: white; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.1); overflow: hidden; max-width: 450px; width: 100%; }
+        .card-header-brown { background-color: #3e2723; color: white; padding: 30px 20px; text-align: center; }
+        .btn-brown { background-color: #d35400; color: white; transition: 0.3s; font-weight: bold; border-radius: 50px; padding: 10px; }
+        .btn-brown:hover { background-color: #a04000; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(211, 84, 0, 0.3); color: white;}
+    </style>
+</head>
+<body>
+
+    <div class="register-card">
+        <div class="card-header-brown">
+            <h2 class="fw-bold mb-0"><i class="bi bi-person-badge me-2"></i>Staff Setup</h2>
+            <p class="mb-0 text-white-50 small">Create a new system account</p>
+        </div>
+        <div class="p-4 p-md-5">
+            <form method="POST" action="/register">
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-bold small">USERNAME</label>
+                    <input type="text" class="form-control form-control-lg bg-light border-0" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-bold small">PASSWORD</label>
+                    <input type="password" class="form-control form-control-lg bg-light border-0" name="password" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold small">ACCOUNT ROLE</label>
+                    <select class="form-select form-select-lg bg-light border-0" name="role">
+                        <option value="Cashier">Receptionist / Cashier</option>
+                        <option value="Admin">System Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-brown w-100 mt-2">Create Account</button>
+            </form>
+            <div class="text-center mt-4">
+                <a href="/login" class="text-decoration-none text-muted small">Already have an account? Login here.</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

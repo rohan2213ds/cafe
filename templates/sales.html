@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics — Lounge Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --espresso:   #0f0a07;
+            --roast:      #1c1108;
+            --bark:       #2b1a0e;
+            --wood:       #3d2610;
+            --amber:      #c87941;
+            --gold:       #e8a84c;
+            --cream:      #f5ead8;
+            --mist:       #b5a090;
+            --green:      #4caf82;
+            --red:        #e05c5c;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--espresso);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── NOISE TEXTURE OVERLAY ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px;
+            height: 70px;
+            background: rgba(15,10,7,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(200,121,65,0.15);
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 12px;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem; color: var(--cream);
+            text-decoration: none;
+        }
+        .brand-dot { width: 10px; height: 10px; background: var(--amber); border-radius: 50%; }
+
+        .nav-links { display: flex; gap: 8px; }
+        .nav-links a {
+            color: var(--mist); text-decoration: none;
+            font-size: 0.85rem; font-weight: 500;
+            padding: 7px 16px; border-radius: 50px;
+            transition: all 0.2s;
+            letter-spacing: 0.03em;
+        }
+        .nav-links a:hover { color: var(--cream); background: rgba(255,255,255,0.06); }
+        .nav-links a.active { color: var(--amber); background: rgba(200,121,65,0.12); }
+
+        .topbar-actions { display: flex; align-items: center; gap: 10px; }
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 18px; border-radius: 50px;
+            border: 1px solid rgba(200,121,65,0.3);
+            background: transparent; color: var(--amber);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; text-decoration: none;
+            transition: all 0.25s; letter-spacing: 0.04em;
+        }
+        .btn-ghost:hover { background: rgba(200,121,65,0.15); border-color: var(--amber); color: var(--gold); }
+        .btn-solid {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 20px; border-radius: 50px;
+            background: var(--amber); color: var(--espresso);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; border: none;
+            transition: all 0.25s; text-decoration: none;
+            letter-spacing: 0.04em;
+        }
+        .btn-solid:hover { background: var(--gold); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(200,121,65,0.35); color: var(--espresso); }
+
+        /* ── MAIN LAYOUT ── */
+        .main { position: relative; z-index: 1; padding: 52px 48px 80px; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 48px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .page-title-label {
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
+            color: var(--amber); text-transform: uppercase; margin-bottom: 10px;
+        }
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            line-height: 1; color: var(--cream);
+            letter-spacing: -0.02em;
+        }
+        .page-title em { color: var(--amber); font-style: italic; }
+        .page-subtitle { color: var(--mist); font-size: 0.9rem; margin-top: 10px; font-weight: 300; }
+        .header-actions { display: flex; gap: 10px; }
+
+        /* ── STAT CARDS ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: var(--roast);
+            border: 1px solid rgba(200,121,65,0.1);
+            border-radius: 18px;
+            padding: 28px 26px;
+            position: relative; overflow: hidden;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: rgba(200,121,65,0.3); }
+        .stat-card::after {
+            content: '';
+            position: absolute; top: -40px; right: -40px;
+            width: 130px; height: 130px;
+            background: radial-gradient(circle, rgba(200,121,65,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #2a1800 0%, #3d2208 100%);
+            border-color: rgba(200,121,65,0.35);
+        }
+        .stat-card.highlight::after {
+            background: radial-gradient(circle, rgba(200,121,65,0.18) 0%, transparent 70%);
+        }
+
+        .stat-label {
+            font-size: 0.72rem; font-weight: 600;
+            color: var(--mist); letter-spacing: 0.14em;
+            text-transform: uppercase; margin-bottom: 14px;
+        }
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.4rem; line-height: 1;
+            color: var(--cream); letter-spacing: -0.02em;
+        }
+        .stat-value.gold { color: var(--gold); }
+        .stat-value.green { color: var(--green); }
+        .stat-icon {
+            position: absolute; bottom: 22px; right: 24px;
+            font-size: 2rem; opacity: 0.2;
+        }
+        .stat-trend {
+            display: inline-flex; align-items: center; gap: 4px;
+            margin-top: 10px; font-size: 0.78rem; font-weight: 600;
+            color: var(--green);
+        }
+
+        /* ── CONTENT GRID ── */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--roast);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .panel-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem; color: var(--cream);
+            letter-spacing: -0.01em;
+        }
+        .panel-badge {
+            font-size: 0.72rem; font-weight: 700;
+            background: rgba(200,121,65,0.15); color: var(--amber);
+            padding: 4px 12px; border-radius: 50px;
+            letter-spacing: 0.06em; text-transform: uppercase;
+        }
+
+        .panel-body { padding: 24px 28px; }
+        .chart-wrap { padding: 20px 24px 24px; }
+
+        /* ── TRANSACTIONS TABLE ── */
+        .tx-table { width: 100%; border-collapse: collapse; }
+        .tx-table thead tr {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .tx-table th {
+            padding: 0 20px 14px;
+            font-size: 0.7rem; font-weight: 700;
+            color: var(--mist); text-transform: uppercase;
+            letter-spacing: 0.12em; text-align: left;
+        }
+        .tx-table th:last-child { text-align: right; }
+        .tx-table tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.15s;
+        }
+        .tx-table tbody tr:last-child { border-bottom: none; }
+        .tx-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+        .tx-table td {
+            padding: 15px 20px;
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+        .tx-table td:last-child { text-align: right; }
+
+        .order-id {
+            font-family: 'DM Serif Display', serif;
+            color: var(--amber); font-size: 0.95rem;
+        }
+        .tx-date { color: var(--mist); font-size: 0.8rem; }
+        .items-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(200,121,65,0.1);
+            border: 1px solid rgba(200,121,65,0.2);
+            color: var(--gold); font-size: 0.78rem; font-weight: 500;
+            padding: 4px 12px; border-radius: 50px;
+        }
+        .tx-amount {
+            font-weight: 700; color: var(--green); font-size: 0.95rem;
+        }
+
+        .empty-state {
+            padding: 60px 20px; text-align: center; color: var(--mist);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.3; }
+
+        /* ── SCROLL ── */
+        .table-scroll { max-height: 440px; overflow-y: auto; }
+        .table-scroll::-webkit-scrollbar { width: 4px; }
+        .table-scroll::-webkit-scrollbar-track { background: transparent; }
+        .table-scroll::-webkit-scrollbar-thumb { background: rgba(200,121,65,0.3); border-radius: 4px; }
+
+        /* ── DIVIDER LINE ACCENT ── */
+        .accent-line {
+            width: 40px; height: 3px;
+            background: var(--amber); border-radius: 2px;
+            margin-bottom: 8px;
+        }
+
+        /* ── LOGOUT BTN ── */
+        .btn-logout {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 50px;
+            background: rgba(224,92,92,0.15); color: #e05c5c;
+            border: 1px solid rgba(224,92,92,0.25);
+            font-size: 0.82rem; font-weight: 600;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-logout:hover { background: rgba(224,92,92,0.25); color: #ff7b7b; }
+
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .main { padding: 36px 24px 60px; }
+            .topbar { padding: 0 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+    <a class="brand" href="/">
+        <i class="bi bi-cup-hot-fill" style="color:var(--amber);"></i>
+        Lounge Coffee
+    </a>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/order">New Order</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/sales" class="active">Sales</a>
+    </div>
+    <div class="topbar-actions">
+        <a href="/export_sales" class="btn-ghost">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+        <a href="/logout" class="btn-logout">
+            <i class="bi bi-power"></i> Logout
+        </a>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div>
+            <div class="page-title-label">Financial Overview</div>
+            <h1 class="page-title">Sales <em>Analytics</em></h1>
+            <p class="page-subtitle">Real-time tracking of your coffee shop's performance.</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-ghost" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card highlight">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value gold">Rs. {{ total_revenue }}</div>
+            <div class="stat-trend"><i class="bi bi-arrow-up-right"></i> All time</div>
+            <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Orders Processed</div>
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-trend"><i class="bi bi-bag"></i> Total orders</div>
+            <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Avg. Order Value</div>
+            <div class="stat-value green">
+                Rs. {% if total_orders > 0 %}{{ (total_revenue / total_orders) | round(2) }}{% else %}0{% endif %}
+            </div>
+            <div class="stat-trend"><i class="bi bi-graph-up"></i> Per order</div>
+            <div class="stat-icon"><i class="bi bi-bar-chart"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Recent Sales</div>
+            <div class="stat-value">{{ recent_sales | length }}</div>
+            <div class="stat-trend"><i class="bi bi-clock"></i> Shown below</div>
+            <div class="stat-icon"><i class="bi bi-list-check"></i></div>
+        </div>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+        <!-- CHART PANEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Revenue Trend</div>
+                <span class="panel-badge">Bar Chart</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="salesChart" height="280"></canvas>
+            </div>
+        </div>
+
+        <!-- TRANSACTIONS PANEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Recent Transactions</div>
+                <span class="panel-badge">{{ recent_sales | length }} Entries</span>
+            </div>
+            <div class="table-scroll">
+                <table class="tx-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Date & Time</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in recent_sales %}
+                        <tr>
+                            <td><span class="order-id">#100{{ sale.id }}</span></td>
+                            <td><span class="tx-date">{{ sale.sale_date.strftime('%b %d · %H:%M') }}</span></td>
+                            <td><span class="items-pill"><i class="bi bi-cup-hot"></i>{{ sale.items_summary }}</span></td>
+                            <td><span class="tx-amount">Rs. {{ sale.total_amount }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <i class="bi bi-cup"></i>
+                                    No sales recorded yet. Go brew some magic!
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    <!-- TOP CUSTOMERS SECTION -->
+    <div style="margin-top:24px;">
+        <div style="background:var(--roast);border:1px solid rgba(255,255,255,0.05);border-radius:20px;overflow:hidden;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid rgba(255,255,255,0.05);">
+                <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--cream);">Top Customers</div>
+                <a href="/customers" style="font-size:0.78rem;font-weight:700;color:var(--amber);text-decoration:none;padding:5px 14px;border:1px solid rgba(200,121,65,0.3);border-radius:50px;transition:all 0.2s;">Manage All</a>
+            </div>
+            <div style="padding:8px 0;">
+                {% for cx in top_customers %}
+                {% set tier = 'Gold' if cx.loyalty_points >= 500 else ('Silver' if cx.loyalty_points >= 200 else ('Bronze' if cx.loyalty_points >= 50 else 'New')) %}
+                <div style="display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid rgba(255,255,255,0.04);">
+                    <div style="width:38px;height:38px;border-radius:50%;background:rgba(200,121,65,0.15);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;color:var(--amber);font-size:1rem;flex-shrink:0;">{{ cx.name[0] | upper }}</div>
+                    <div style="flex:1;">
+                        <div style="font-size:0.88rem;font-weight:700;color:var(--cream);">{{ cx.name }}</div>
+                        <div style="font-size:0.72rem;color:var(--mist);">{{ cx.phone }} &nbsp;·&nbsp; {{ cx.visit_count }} visits</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-family:'DM Serif Display',serif;font-size:1rem;color:var(--green);">Rs. {{ cx.total_spent }}</div>
+                        <div style="font-size:0.72rem;color:var(--amber);font-weight:700;">&#9733; {{ cx.loyalty_points }} pts &nbsp;
+                            <span style="background:rgba(200,121,65,0.15);padding:2px 8px;border-radius:50px;font-size:0.68rem;">{{ tier }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div style="padding:40px;text-align:center;color:var(--mist);font-size:0.85rem;">
+                    No customers enrolled yet. <a href="/customers" style="color:var(--amber);">Add customers →</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- HIDDEN DATA FOR CHART -->
+<div style="display:none;">
+    {% for sale in recent_sales|reverse %}
+        <span class="chart-data-point" data-id="#100{{ sale.id }}" data-amount="{{ sale.total_amount }}"></span>
+    {% endfor %}
+</div>
+
+<script>
+    const orderIds = [], orderAmounts = [];
+    document.querySelectorAll('.chart-data-point').forEach(el => {
+        orderIds.push(el.getAttribute('data-id'));
+        orderAmounts.push(parseFloat(el.getAttribute('data-amount')));
+    });
+
+    if (orderAmounts.length > 0) {
+        const ctx = document.getElementById('salesChart').getContext('2d');
+
+        // Gradient fill
+        const grad = ctx.createLinearGradient(0, 0, 0, 300);
+        grad.addColorStop(0, 'rgba(200,121,65,0.6)');
+        grad.addColorStop(1, 'rgba(200,121,65,0.02)');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: orderIds,
+                datasets: [{
+                    label: 'Revenue (Rs.)',
+                    data: orderAmounts,
+                    backgroundColor: grad,
+                    borderColor: '#c87941',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1c1108',
+                        borderColor: 'rgba(200,121,65,0.4)',
+                        borderWidth: 1,
+                        titleColor: '#c87941',
+                        bodyColor: '#f5ead8',
+                        padding: 12,
+                        cornerRadius: 10,
+                        callbacks: {
+                            label: ctx => ` Rs. ${ctx.parsed.y}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: { color: '#b5a090', font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: {
+                            color: '#b5a090', font: { size: 11 },
+                            callback: v => 'Rs.' + v
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

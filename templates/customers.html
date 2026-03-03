@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers — Lounge Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --espresso: #1a0e08;
+            --roast:    #2b1a0e;
+            --bark:     #3d2610;
+            --amber:    #c87941;
+            --gold:     #e8a84c;
+            --cream:    #f7f0e6;
+            --bg:       #f2e9dc;
+            --mist:     #a08870;
+            --surface:  #ffffff;
+            --green:    #2d7a56;
+            --green-lt: #edf7f2;
+            --red:      #c0392b;
+            --red-lt:   #fdf0ef;
+            --border:   rgba(62,38,22,0.1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--roast); min-height: 100vh; }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px; height: 60px;
+            background: var(--espresso);
+            border-bottom: 1px solid rgba(200,121,65,0.15);
+        }
+        .brand { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--cream); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .brand i { color: var(--amber); }
+        .nav-links { display: flex; gap: 4px; }
+        .nav-links a { color: rgba(247,240,230,0.5); text-decoration: none; font-size: 0.83rem; font-weight: 500; padding: 6px 14px; border-radius: 50px; transition: all 0.2s; }
+        .nav-links a:hover  { color: var(--cream); background: rgba(255,255,255,0.07); }
+        .nav-links a.active { color: var(--amber); background: rgba(200,121,65,0.15); }
+        .btn-logout { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 50px; background: rgba(192,57,43,0.2); color: #e07070; font-size: 0.8rem; font-weight: 600; text-decoration: none; border: 1px solid rgba(192,57,43,0.2); transition: all 0.2s; }
+        .btn-logout:hover { background: rgba(192,57,43,0.35); color: #ff9090; }
+
+        /* ── MAIN ── */
+        .main { padding: 44px 48px 80px; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; }
+        .page-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; color: var(--amber); text-transform: uppercase; margin-bottom: 8px; }
+        .page-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); color: var(--roast); line-height: 1; letter-spacing: -0.02em; }
+        .page-title em { color: var(--amber); font-style: italic; }
+        .page-sub { color: var(--mist); font-size: 0.88rem; margin-top: 8px; }
+
+        /* ── STATS ROW ── */
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; position: relative; overflow: hidden; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card::after { content: ''; position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(200,121,65,0.07) 0%, transparent 70%); border-radius: 50%; }
+        .stat-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; color: var(--mist); text-transform: uppercase; margin-bottom: 10px; }
+        .stat-value { font-family: 'DM Serif Display', serif; font-size: 2.2rem; color: var(--roast); }
+        .stat-value.amber { color: var(--amber); }
+        .stat-value.green { color: var(--green); }
+        .stat-icon { position: absolute; bottom: 18px; right: 22px; font-size: 1.8rem; opacity: 0.12; }
+
+        /* ── LAYOUT ── */
+        .layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+
+        /* ── ADD PANEL ── */
+        .add-panel { background: var(--roast); border-radius: 22px; overflow: hidden; position: sticky; top: 80px; }
+        .add-panel-header { padding: 24px 28px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .add-panel-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--cream); }
+        .add-panel-sub { color: rgba(247,240,230,0.4); font-size: 0.78rem; margin-top: 4px; }
+        .add-panel-body { padding: 22px 28px 28px; }
+
+        .field { margin-bottom: 18px; }
+        .field-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: rgba(247,240,230,0.45); text-transform: uppercase; margin-bottom: 7px; }
+        .field-input { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 11px; color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; transition: all 0.2s; }
+        .field-input::placeholder { color: rgba(247,240,230,0.2); }
+        .field-input:focus { border-color: rgba(200,121,65,0.5); background: rgba(200,121,65,0.06); }
+
+        .btn-add { width: 100%; padding: 13px; background: var(--amber); color: var(--espresso); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 800; border: none; border-radius: 12px; cursor: pointer; transition: all 0.22s; margin-top: 6px; letter-spacing: 0.04em; }
+        .btn-add:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(200,121,65,0.3); }
+
+        /* ── CUSTOMER TABLE ── */
+        .table-panel { background: var(--surface); border-radius: 22px; overflow: hidden; border: 1px solid var(--border); }
+        .table-header { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; border-bottom: 1px solid var(--border); }
+        .table-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--roast); }
+
+        /* SEARCH */
+        .search-wrap { position: relative; }
+        .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mist); font-size: 0.85rem; }
+        .search-input { padding: 8px 14px 8px 34px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--roast); outline: none; width: 200px; transition: all 0.2s; }
+        .search-input:focus { border-color: var(--amber); width: 240px; }
+        .search-input::placeholder { color: var(--mist); }
+
+        .cx-table { width: 100%; border-collapse: collapse; }
+        .cx-table thead tr { border-bottom: 1px solid var(--border); }
+        .cx-table th { padding: 0 20px 14px; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.14em; color: var(--mist); text-transform: uppercase; text-align: left; }
+        .cx-table tbody tr { border-bottom: 1px solid rgba(62,38,22,0.05); transition: background 0.15s; cursor: pointer; }
+        .cx-table tbody tr:hover { background: var(--cream); }
+        .cx-table tbody tr:last-child { border-bottom: none; }
+        .cx-table td { padding: 16px 20px; vertical-align: middle; font-size: 0.875rem; }
+
+        /* AVATAR */
+        .customer-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 1rem; font-weight: 700; flex-shrink: 0; }
+
+        .cx-name-cell { display: flex; align-items: center; gap: 12px; }
+        .cx-name { font-weight: 700; color: var(--roast); }
+        .cx-phone { font-size: 0.78rem; color: var(--mist); margin-top: 2px; }
+
+        .cx-email { color: var(--mist); font-size: 0.82rem; }
+        .cx-spent { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--green); }
+        .cx-visits { font-weight: 700; color: var(--roast); }
+
+        /* LOYALTY BADGE */
+        .loyalty-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; }
+        .loyalty-gold   { background: rgba(232,168,76,0.12); color: #b8860b; }
+        .loyalty-silver { background: rgba(160,136,112,0.12); color: var(--mist); }
+        .loyalty-bronze { background: rgba(200,121,65,0.1); color: var(--amber); }
+
+        /* TIER LABELS */
+        .tier-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+        .tier-gold   { background: rgba(232,168,76,0.15); color: #9a7010; }
+        .tier-silver { background: rgba(160,136,112,0.15); color: #706050; }
+        .tier-bronze { background: rgba(200,121,65,0.12); color: var(--amber); }
+        .tier-new    { background: rgba(62,38,22,0.07); color: var(--mist); }
+
+        .btn-delete-cx { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 50px; background: var(--red-lt); color: var(--red); border: 1px solid rgba(192,57,43,0.15); font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .btn-delete-cx:hover { background: var(--red); color: white; }
+
+        .empty-state { padding: 60px 20px; text-align: center; color: var(--mist); }
+        .empty-state i { font-size: 2.5rem; opacity: 0.25; display: block; margin-bottom: 12px; }
+
+        /* AVATAR COLORS */
+        .av-0 { background: #fde9d4; color: #c87941; }
+        .av-1 { background: #d4edda; color: #2d7a56; }
+        .av-2 { background: #d4e6f1; color: #2471a3; }
+        .av-3 { background: #f9e4d4; color: #ca6f1e; }
+        .av-4 { background: #e8daef; color: #7d3c98; }
+
+        @media (max-width: 1000px) {
+            .layout { grid-template-columns: 1fr; }
+            .add-panel { position: static; }
+            .main { padding: 28px 20px 60px; }
+            .topbar { padding: 0 20px; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+    <a class="brand" href="/"><i class="bi bi-cup-hot-fill"></i> Lounge Coffee</a>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/order">New Order</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/customers" class="active">Customers</a>
+        <a href="/sales">Sales</a>
+    </div>
+    <a href="/logout" class="btn-logout"><i class="bi bi-power"></i> Logout</a>
+</nav>
+
+<main class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <div class="page-label">CRM</div>
+            <h1 class="page-title">Customer <em>Database</em></h1>
+            <p class="page-sub">Manage loyalty, track visits, and understand your regulars.</p>
+        </div>
+        <a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:50px;border:1.5px solid var(--border);color:var(--bark);font-size:0.84rem;font-weight:600;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='var(--roast)';this.style.color='var(--cream)'" onmouseout="this.style.background='';this.style.color='var(--bark)'">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value amber">{{ total_customers }}</div>
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Customer Revenue</div>
+            <div class="stat-value green">Rs. {{ total_customer_revenue }}</div>
+            <div class="stat-icon"><i class="bi bi-cash-coin"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Loyalty Tiers</div>
+            <div class="stat-value" style="font-size:1.2rem;display:flex;gap:10px;align-items:center;margin-top:4px;">
+                <span style="color:#9a7010;">🥇 Gold</span>
+                <span style="color:#706050;">🥈 Silver</span>
+                <span style="color:var(--amber);">🥉 Bronze</span>
+            </div>
+            <div class="stat-icon"><i class="bi bi-star"></i></div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+
+        <!-- ADD CUSTOMER PANEL -->
+        <div class="add-panel">
+            <div class="add-panel-header">
+                <div class="add-panel-title">Add Customer</div>
+                <div class="add-panel-sub">Enroll at register — just name & phone</div>
+            </div>
+            <div class="add-panel-body">
+                <form method="POST" action="/customers">
+                    <div class="field">
+                        <label class="field-label">Full Name</label>
+                        <input class="field-input" type="text" name="name" placeholder="e.g., Ram Sharma" required>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Phone Number</label>
+                        <input class="field-input" type="text" name="phone" placeholder="e.g., 98XXXXXXXX" required>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Email (Optional)</label>
+                        <input class="field-input" type="email" name="email" placeholder="e.g., ram@email.com">
+                    </div>
+                    <button type="submit" class="btn-add">
+                        <i class="bi bi-person-plus-fill"></i> &nbsp;Enroll Customer
+                    </button>
+                </form>
+
+                <!-- LOYALTY GUIDE -->
+                <div style="margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.07);">
+                    <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.14em;color:rgba(247,240,230,0.35);text-transform:uppercase;margin-bottom:14px;">Loyalty Tiers</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:0.82rem;color:rgba(247,240,230,0.6);">🥇 Gold Member</span>
+                            <span style="font-size:0.75rem;color:#e8c84c;font-weight:700;">500+ pts</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:0.82rem;color:rgba(247,240,230,0.6);">🥈 Silver Member</span>
+                            <span style="font-size:0.75rem;color:#b0a090;font-weight:700;">200+ pts</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:0.82rem;color:rgba(247,240,230,0.6);">🥉 Bronze Member</span>
+                            <span style="font-size:0.75rem;color:var(--amber);font-weight:700;">50+ pts</span>
+                        </div>
+                        <div style="margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:10px;">
+                            <div style="font-size:0.75rem;color:rgba(247,240,230,0.4);line-height:1.6;">
+                                <i class="bi bi-info-circle me-1"></i> Customers earn <strong style="color:var(--amber);">1 point</strong> for every Rs. 1 spent automatically on each order.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS TABLE -->
+        <div class="table-panel">
+            <div class="table-header">
+                <div class="table-title">All Customers</div>
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input class="search-input" type="text" id="customerSearch" placeholder="Search name or phone…">
+                </div>
+            </div>
+
+            <table class="cx-table" id="customerTable">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Visits</th>
+                        <th>Total Spent</th>
+                        <th>Points & Tier</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cx in customers %}
+                    {% set tier = 'Gold' if cx.loyalty_points >= 500 else ('Silver' if cx.loyalty_points >= 200 else ('Bronze' if cx.loyalty_points >= 50 else 'New')) %}
+                    {% set av_class = 'av-' ~ (loop.index0 % 5) %}
+                    <tr data-name="{{ cx.name | lower }}" data-phone="{{ cx.phone }}">
+                        <td>
+                            <div class="cx-name-cell">
+                                <div class="customer-avatar {{ av_class }}">{{ cx.name[0] | upper }}</div>
+                                <div>
+                                    <div class="cx-name">{{ cx.name }}</div>
+                                    <div class="cx-phone"><i class="bi bi-telephone-fill" style="font-size:0.65rem;"></i> {{ cx.phone }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="cx-email">{{ cx.email if cx.email else '—' }}</span></td>
+                        <td><span class="cx-visits">{{ cx.visit_count }}</span></td>
+                        <td><span class="cx-spent">Rs. {{ cx.total_spent }}</span></td>
+                        <td>
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <span class="loyalty-badge {% if tier == 'Gold' %}loyalty-gold{% elif tier == 'Silver' %}loyalty-silver{% else %}loyalty-bronze{% endif %}">
+                                    <i class="bi bi-star-fill" style="font-size:0.7rem;"></i> {{ cx.loyalty_points }} pts
+                                </span>
+                                <span class="tier-badge {% if tier == 'Gold' %}tier-gold{% elif tier == 'Silver' %}tier-silver{% elif tier == 'Bronze' %}tier-bronze{% else %}tier-new{% endif %}">
+                                    {% if tier == 'Gold' %}🥇{% elif tier == 'Silver' %}🥈{% elif tier == 'Bronze' %}🥉{% else %}🆕{% endif %} {{ tier }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <form action="/delete_customer/{{ cx.id }}" method="POST" style="margin:0"
+                                  onsubmit="return confirm('Remove {{ cx.name }} from the database?')">
+                                <button type="submit" class="btn-delete-cx">
+                                    <i class="bi bi-trash3"></i> Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-people"></i>
+                                No customers yet. Add your first one using the form!
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    // Live search
+    document.getElementById('customerSearch').addEventListener('input', function() {
+        const q = this.value.toLowerCase().trim();
+        document.querySelectorAll('#customerTable tbody tr[data-name]').forEach(row => {
+            const name  = row.getAttribute('data-name');
+            const phone = row.getAttribute('data-phone');
+            row.style.display = (name.includes(q) || phone.includes(q)) ? '' : 'none';
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics - Lounge Coffee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4eae1; color: #3e2723; }
+        .top-navbar { background-color: #3e2723; padding: 15px 0; }
+        .top-navbar a { color: white; text-decoration: none; margin: 0 15px; font-weight: 600; transition: 0.3s; }
+        .top-navbar a:hover { color: #d35400; }
+        .nav-active { color: #d35400 !important; border-bottom: 2px solid #d35400; padding-bottom: 5px; }
+        
+        .stat-card { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: none; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .stat-icon { font-size: 3rem; color: #d35400; opacity: 0.8; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: #3e2723; margin-bottom: 0; }
+        .stat-label { font-size: 1rem; color: #a19a95; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+        .table-card { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden; }
+        .table-header { background-color: #4e3629; color: white; padding: 20px; font-weight: 700; font-size: 1.2rem; }
+        .table th { border-top: none; color: #a19a95; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; padding-top: 20px; }
+        .receipt-badge { background-color: rgba(211, 84, 0, 0.1); color: #d35400; font-weight: 700; border-radius: 5px; padding: 5px 10px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-navbar mb-5">
+        <div class="container d-flex justify-content-between align-items-center">
+            <h4 class="text-white fw-bold mb-0"><i class="bi bi-cup-hot-fill text-danger me-2"></i> Coffee POS</h4>
+            <div>
+                <a href="/">Dashboard</a>
+                <a href="/shop" target="_blank">Storefront</a>
+                <a href="/inventory">Inventory</a>
+                <a href="/sales" class="nav-active">Sales Analytics</a>
+                <a href="/login" class="btn btn-danger btn-sm ms-3 fw-bold rounded-pill px-3">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Financial Overview</h2>
+                <p class="text-muted">Real-time tracking of your coffee shop's performance.</p>
+            </div>
+            <button class="btn btn-outline-dark fw-bold rounded-pill px-4" onclick="window.print()"><i class="bi bi-printer-fill me-2"></i> Print Report</button>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="stat-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-label">Total Gross Revenue</p>
+                        <h2 class="stat-value text-success">Rs. {{ total_revenue }}</h2>
+                    </div>
+                    <i class="bi bi-cash-coin stat-icon text-success"></i>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-label">Total Orders Processed</p>
+                        <h2 class="stat-value">{{ total_orders }}</h2>
+                    </div>
+                    <i class="bi bi-receipt stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-5">
+                <div class="stat-card h-100">
+                    <h5 class="fw-bold mb-4">Recent Order Values</h5>
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="col-lg-7">
+                <div class="table-card h-100">
+                    <div class="table-header">
+                        <i class="bi bi-list-check me-2"></i> Recent Transactions
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light sticky-top">
+                                    <tr>
+                                        <th class="px-4">Order ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Items Summary</th>
+                                        <th class="text-end px-4">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sale in recent_sales %}
+                                    <tr>
+                                        <td class="px-4 align-middle fw-bold text-muted">#100{{ sale.id }}</td>
+                                        <td class="align-middle small text-muted">{{ sale.sale_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td class="align-middle"><span class="receipt-badge">{{ sale.items_summary }}</span></td>
+                                        <td class="align-middle text-end px-4 fw-bold text-success">Rs. {{ sale.total_amount }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-5 text-muted">No sales recorded yet. Go buy some coffee!</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Extract the data securely from Python for our Chart.js Graph!
+        const orderIds = [
+            {% for sale in recent_sales|reverse %}
+                "#100{{ sale.id }}",
+            {% endfor %}
+        ];
+        
+        const orderAmounts = [
+            {% for sale in recent_sales|reverse %}
+                {{ sale.total_amount }},
+            {% endfor %}
+        ];
+
+        // Only draw the chart if we have sales data
+        if(orderAmounts.length > 0) {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar', // Can be 'line', 'bar', 'pie', etc.
+                data: {
+                    labels: orderIds,
+                    datasets: [{
+                        label: 'Order Revenue (Rs.)',
+                        data: orderAmounts,
+                        backgroundColor: 'rgba(211, 84, 0, 0.7)',
+                        borderColor: '#d35400',
+                        borderWidth: 2,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false } // Hide the legend for a cleaner look
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

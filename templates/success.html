@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Online - Coffee Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #fcfaf8; }
+        .hero { background: linear-gradient(rgba(62, 39, 35, 0.8), rgba(62, 39, 35, 0.8)), url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1920&auto=format&fit=crop') no-repeat center center/cover; padding: 100px 0; color: white; text-align: center; }
+        .menu-card { border-radius: 15px; border: none; transition: 0.3s; }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .btn-order { background-color: #d84315; color: white; border-radius: 30px; padding: 10px 30px; font-weight: bold; border: none; }
+        .btn-order:hover { background-color: #bf360c; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="hero mb-5">
+        <div class="container">
+            <h1 class="display-3 fw-bold">Fresh Coffee, Delivered to You.</h1>
+            <p class="lead">Order online and skip the line.</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <form method="POST" action="/shop">
+            <div class="row g-4">
+                {% for item in items %}
+                <div class="col-md-4 col-sm-6">
+                    <div class="card menu-card h-100 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <h1 class="text-warning mb-3"><i class="bi bi-cup-hot-fill"></i></h1>
+                            <h4 class="fw-bold">{{ item.item_name }}</h4>
+                            <span class="badge bg-light text-dark border mb-3">{{ item.category }}</span>
+                            <h5 class="text-success fw-bold mb-4">Rs. {{ item.price }}</h5>
+                            
+                            <label class="form-label small text-muted fw-bold">SELECT QUANTITY</label>
+                            <input type="number" name="qty_{{ item.id }}" class="form-control text-center form-control-lg bg-light" min="0" max="{{ item.stock_quantity }}" value="0">
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-5">
+                    <h3 class="text-muted">Sorry, we are currently sold out of everything!</h3>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if items %}
+            <div class="sticky-bottom bg-white p-4 shadow-lg border-top text-center mt-5" style="border-radius: 20px 20px 0 0;">
+                <h5 class="text-muted mb-3">Ready to checkout?</h5>
+                <button type="submit" class="btn btn-order btn-lg shadow"><i class="bi bi-bag-check-fill"></i> Place Online Order</button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+</body>
+</html>
